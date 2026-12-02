@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Portfólio de Pedro Leal Gonçalves, engenheiro de software, em formato de jogo.">
-  <title>Pedro Leal Gonçalves — Portfólio</title>
+  <meta name="description" content="Portfólio de Pedro Leal Gonçalves, engenheiro de software, e serviços 4D fourD: sites e sistemas web para negócios.">
+  <title>Pedro Leal Gonçalves — Portfólio e Serviços 4D</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -49,7 +49,13 @@
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .chip { font-size: .78rem; padding: 5px 9px; border-radius: 999px; background: rgba(120,166,255,.12); color: #dbe8ff; border: 1px solid rgba(120,166,255,.22); }
     .cta a { display: inline-flex; align-items: center; gap: 8px; color: #06131d; background: linear-gradient(135deg, var(--accent), #98ffd8); text-decoration: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; }
+    .panel > p > a { color: var(--accent); font-weight: 700; }
     .cta a:hover { filter: brightness(1.03); }
+    .contact-links { display: grid; gap: 8px; margin-top: 12px; }
+    .contact-links a { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.10); background: rgba(255,255,255,.04); color: var(--text); text-decoration: none; font-weight: 600; }
+    .contact-links a span:first-child { color: var(--accent); text-transform: uppercase; font-size: .72rem; letter-spacing: .08em; align-self: center; }
+    .contact-links a span:last-child { color: var(--muted); font-weight: 400; font-size: .88rem; word-break: break-all; text-align: right; }
+    .contact-links a:hover { border-color: rgba(124,244,194,.45); }
     .small { font-size: .82rem; color: #89a0cc; }
     .who { color: var(--text); font-weight: 700; margin-bottom: 8px !important; }
     .mobile { display: none; gap: 8px; margin-top: 12px; justify-content: center; }
@@ -115,11 +121,23 @@
         <div id="log"></div>
       </section>
 
+      <section class="panel">
+        <h2>Serviços 4D fourD</h2>
+        <p>Sites e sistemas web simples para pequenos negócios — página, agendamento, cadastro ou painel. Prazo e preço fechados.</p>
+        <ul style="margin-top:10px">
+          <li><strong>Landing page</strong> — 80.000–150.000 AOA</li>
+          <li><strong>Sistema simples</strong> — 200.000–450.000 AOA</li>
+          <li><strong>Ajustes/manutenção</strong> — 15.000–40.000 AOA</li>
+        </ul>
+        <p style="margin-top:10px"><strong>Pagamento:</strong> dinheiro vivo, transferência/Multicaixa Express ou levantamento sem cartão.</p>
+        <p style="margin-top:12px"><a href="https://wa.me/244926801613?text=Ol%C3%A1%204D%20fourD%2C%20quero%20uma%20proposta%20para%20um%20site%20ou%20sistema.">Pedir proposta no WhatsApp</a></p>
+        <p class="small" style="margin-top:10px">WhatsApp: +244 926 801 613 · Resposta com proposta rápida após perceber a necessidade.</p>
+      </section>
+
       <section class="panel cta">
         <h2>Contacto</h2>
-        <p>Quer trabalhar comigo? Fala comigo pelo GitHub.</p>
-        <p style="margin-top:12px"><a href="https://github.com/Pedro742007">Ver GitHub</a></p>
-        <p class="small" style="margin-top:10px">Dica: o conteúdo vem do objeto <code>PROFILE</code> no ficheiro.</p>
+        <p>Quer trabalhar comigo? Fala comigo por email, WhatsApp ou GitHub.</p>
+        <div class="contact-links" id="contactLinks"></div>
       </section>
     </aside>
   </main>
@@ -134,7 +152,11 @@
         "Talento Envolvido — site institucional e API de gestão para uma escola de piano.",
         "Automação de processos e relatórios."
       ],
-      contact: "https://github.com/Pedro742007"
+      contacts: [
+        { label: "Email", text: "pgoncalves742007@gmail.com", url: "mailto:pgoncalves742007@gmail.com" },
+        { label: "WhatsApp", text: "+244 926 801 613", url: "https://wa.me/244926801613" },
+        { label: "GitHub", text: "github.com/Pedro742007", url: "https://github.com/Pedro742007" }
+      ]
     };
 
     const canvas = document.getElementById('game');
@@ -144,12 +166,14 @@
     const missionEl = document.getElementById('mission');
     const aboutText = document.getElementById('aboutText');
     const skillChips = document.getElementById('skillChips');
-    const contactLink = document.querySelector('.cta a');
+    const contactLinks = document.getElementById('contactLinks');
 
     aboutText.textContent = PROFILE.about;
     document.getElementById('whoText').textContent = PROFILE.name + ' — ' + PROFILE.role;
     skillChips.innerHTML = PROFILE.skills.map(s => `<span class="chip">${escapeHtml(s)}</span>`).join('');
-    contactLink.href = PROFILE.contact;
+    contactLinks.innerHTML = PROFILE.contacts.map(c =>
+      `<a href="${escapeHtml(c.url)}"><span>${escapeHtml(c.label)}</span><span>${escapeHtml(c.text)}</span></a>`
+    ).join('');
 
     const TILE = 48;
     const world = {
@@ -170,7 +194,7 @@
         { id:'about', x:72, y:40, w:72, h:48, color:'#7cf4c2', label:'Sobre', title:'Sobre mim', body: `${PROFILE.name} — ${PROFILE.role}. ${PROFILE.about}` },
         { id:'skills', x:576, y:40, w:72, h:48, color:'#78a6ff', label:'Skills', title:'Competências', body: `Trabalho principalmente com: ${PROFILE.skills.join(', ')}.` },
         { id:'projects', x:72, y:384, w:72, h:48, color:'#ffd479', label:'Projetos', title:'Projetos', body: PROFILE.projects.map((p,i)=>`${i+1}. ${p}`).join('\n') },
-        { id:'contact', x:576, y:384, w:72, h:48, color:'#ff9ecf', label:'Contacto', title:'Contacto', body: `Vamos falar? Usa: ${PROFILE.contact.replace('mailto:','')}` }
+        { id:'contact', x:576, y:384, w:72, h:48, color:'#ff9ecf', label:'Contacto', title:'Contacto', body: 'Vamos falar?\n' + PROFILE.contacts.map(c => `${c.label}: ${c.text}`).join('\n') }
       ]
     };
 
