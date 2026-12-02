@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portfólio de Pedro Leal Gonçalves, engenheiro de software, em formato de jogo.">
+  <title>Pedro Leal Gonçalves — Portfólio</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg2: #141b33;
+      --panel: rgba(18, 26, 48, 0.94);
+      --line: #30406f;
+      --text: #eaf0ff;
+      --muted: #a9b7d9;
+      --accent: #7cf4c2;
+      --accent2: #78a6ff;
+      --warn: #ffd479;
+      --danger: #ff8e8e;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+      --radius: 16px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: radial-gradient(1200px 700px at 20% -10%, #24345f 0%, transparent 60%), radial-gradient(900px 600px at 100% 0%, #1f4b4a 0%, transparent 55%), var(--bg); color: var(--text); }
+    body { display: grid; place-items: center; padding: 20px; }
+    .app { width: min(1100px, 100%); display: grid; grid-template-columns: 1.35fr .95fr; gap: 18px; }
+    .card { background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015)); border: 1px solid rgba(124,244,194,.18); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; backdrop-filter: blur(6px); }
+    .game-wrap { padding: 18px; }
+    .hud { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .title { display: flex; gap: 10px; align-items: baseline; }
+    .title h1 { margin: 0; font-size: clamp(1.2rem, 2vw, 1.7rem); letter-spacing: -0.03em; }
+    .badge { font-size: .72rem; color: #062015; background: var(--accent); padding: 4px 8px; border-radius: 999px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: .9rem; }
+    .stats span { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); padding: 6px 10px; border-radius: 999px; }
+    .stats b { color: var(--text); }
+    canvas { width: 100%; height: auto; display: block; border-radius: 14px; border: 1px solid rgba(120,166,255,.22); background: #0a1328; image-rendering: pixelated; }
+    .controls { margin-top: 12px; color: var(--muted); font-size: .92rem; display: flex; gap: 14px; flex-wrap: wrap; }
+    .controls kbd { font: inherit; font-size: .82rem; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); padding: 2px 7px; border-radius: 6px; color: var(--text); }
+    .side { padding: 18px; display: grid; gap: 14px; align-content: start; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .panel h2 { margin: 0 0 10px; font-size: .82rem; color: var(--accent); text-transform: uppercase; letter-spacing: .12em; }
+    .panel p, .panel li { color: var(--muted); line-height: 1.55; margin: 0; }
+    .panel ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+    .log { min-height: 132px; }
+    .log .entry { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .log .entry:last-child { border-bottom: 0; padding-bottom: 0; }
+    .log .who { color: var(--accent2); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip { font-size: .78rem; padding: 5px 9px; border-radius: 999px; background: rgba(120,166,255,.12); color: #dbe8ff; border: 1px solid rgba(120,166,255,.22); }
+    .cta a { display: inline-flex; align-items: center; gap: 8px; color: #06131d; background: linear-gradient(135deg, var(--accent), #98ffd8); text-decoration: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; }
+    .cta a:hover { filter: brightness(1.03); }
+    .small { font-size: .82rem; color: #89a0cc; }
+    .who { color: var(--text); font-weight: 700; margin-bottom: 8px !important; }
+    .mobile { display: none; gap: 8px; margin-top: 12px; justify-content: center; }
+    .mobile button { width: 52px; height: 52px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: var(--text); font-size: 1.2rem; touch-action: none; user-select: none; }
+    .mobile .pad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 8px; }
+    .mobile .pad .up { grid-area: 1 / 2; }
+    .mobile .pad .left { grid-area: 2 / 1; }
+    .mobile .pad .act { grid-area: 2 / 2; background: var(--accent); color: #05210f; font-weight: 800; }
+    .mobile .pad .right { grid-area: 2 / 3; }
+    .mobile .pad .down { grid-area: 3 / 2; }
+    @media (max-width: 920px) {
+      .app { grid-template-columns: 1fr; }
+      .mobile { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card game-wrap" aria-label="Jogo portfólio">
+      <div class="hud">
+        <div class="title">
+          <h1>Quest do Dev</h1>
+          <span class="badge">Portfólio jogável</span>
+        </div>
+        <div class="stats">
+          <span>Áreas: <b id="found">0</b>/4</span>
+          <span>Missão: <b id="mission">Explorar</b></span>
+        </div>
+      </div>
+      <canvas id="game" width="720" height="480" aria-label="Mapa do jogo" role="img"></canvas>
+      <div class="controls">
+        <span><kbd>WASD</kbd> / <kbd>Setas</kbd> mover</span>
+        <span><kbd>E</kbd> ou <kbd>Enter</kbd> interagir</span>
+        <span>Visita todas as estações para completar o portfólio.</span>
+      </div>
+      <div class="mobile" aria-label="Controlos táteis">
+        <div class="pad">
+          <button class="up" data-dir="up" aria-label="Cima">▲</button>
+          <button class="left" data-dir="left" aria-label="Esquerda">◀</button>
+          <button class="act" data-dir="action" aria-label="Interagir">E</button>
+          <button class="right" data-dir="right" aria-label="Direita">▶</button>
+          <button class="down" data-dir="down" aria-label="Baixo">▼</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card side">
+      <section class="panel">
+        <h2>Sobre</h2>
+        <p class="who" id="whoText">Pedro Leal Gonçalves — Engenheiro de Software</p>
+        <p id="aboutText">Engenheiro de software focado em construir produtos claros, fiáveis e bem testados. Trabalho de ponta a ponta: interface, API, base de dados e testes.</p>
+        <div class="chips" id="skillChips">
+          <span class="chip">JavaScript</span>
+          <span class="chip">Node.js</span>
+          <span class="chip">Express</span>
+          <span class="chip">MySQL</span>
+          <span class="chip">Testes automatizados</span>
+        </div>
+      </section>
+
+      <section class="panel log" aria-live="polite">
+        <h2>Registo da aventura</h2>
+        <div id="log"></div>
+      </section>
+
+      <section class="panel cta">
+        <h2>Contacto</h2>
+        <p>Quer trabalhar comigo? Fala comigo pelo GitHub.</p>
+        <p style="margin-top:12px"><a href="https://github.com/Pedro742007">Ver GitHub</a></p>
+        <p class="small" style="margin-top:10px">Dica: o conteúdo vem do objeto <code>PROFILE</code> no ficheiro.</p>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const PROFILE = {
+      name: "Pedro Leal Gonçalves",
+      role: "Engenheiro de Software",
+      about: "Engenheiro de software focado em construir produtos claros, fiáveis e bem testados. Trabalho de ponta a ponta: interface, API, base de dados e testes.",
+      skills: ["JavaScript", "Node.js", "Express", "MySQL", "Testes automatizados", "Git"],
+      projects: [
+        "Talento Envolvido — site institucional e API de gestão para uma escola de piano.",
+        "Automação de processos e relatórios."
+      ],
+      contact: "https://github.com/Pedro742007"
+    };
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const logEl = document.getElementById('log');
+    const foundEl = document.getElementById('found');
+    const missionEl = document.getElementById('mission');
+    const aboutText = document.getElementById('aboutText');
+    const skillChips = document.getElementById('skillChips');
+    const contactLink = document.querySelector('.cta a');
+
+    aboutText.textContent = PROFILE.about;
+    document.getElementById('whoText').textContent = PROFILE.name + ' — ' + PROFILE.role;
+    skillChips.innerHTML = PROFILE.skills.map(s => `<span class="chip">${escapeHtml(s)}</span>`).join('');
+    contactLink.href = PROFILE.contact;
+
+    const TILE = 48;
+    const world = {
+      w: canvas.width,
+      h: canvas.height,
+      walls: [
+        {x:0,y:0,w:720,h:24}, {x:0,y:456,w:720,h:24}, {x:0,y:0,w:24,h:480}, {x:696,y:0,w:24,h:480},
+        {x:24,y:96,w:180,h:24}, {x:180,y:96,w:24,h:72}, {x:312,y:24,w:24,h:144}, {x:336,y:144,w:120,h:24},
+        {x:504,y:96,w:168,h:24}, {x:504,y:120,w:24,h:72}, {x:96,y:216,w:24,h:144}, {x:120,y:336,w:168,h:24},
+        {x:312,y:264,w:24,h:168}, {x:336,y:264,w:144,h:24}, {x:456,y:288,w:24,h:72}, {x:552,y:216,w:24,h:144},
+        {x:576,y:336,w:96,h:24}
+      ],
+      decor: [
+        {x:360,y:48,w:48,h:48,c:'#26406f'}, {x:408,y:48,w:48,h:48,c:'#26406f'},
+        {x:144,y:384,w:48,h:48,c:'#1f5a52'}, {x:600,y:384,w:48,h:48,c:'#5a3e1f'}
+      ],
+      stations: [
+        { id:'about', x:72, y:40, w:72, h:48, color:'#7cf4c2', label:'Sobre', title:'Sobre mim', body: `${PROFILE.name} — ${PROFILE.role}. ${PROFILE.about}` },
+        { id:'skills', x:576, y:40, w:72, h:48, color:'#78a6ff', label:'Skills', title:'Competências', body: `Trabalho principalmente com: ${PROFILE.skills.join(', ')}.` },
+        { id:'projects', x:72, y:384, w:72, h:48, color:'#ffd479', label:'Projetos', title:'Projetos', body: PROFILE.projects.map((p,i)=>`${i+1}. ${p}`).join('\n') },
+        { id:'contact', x:576, y:384, w:72, h:48, color:'#ff9ecf', label:'Contacto', title:'Contacto', body: `Vamos falar? Usa: ${PROFILE.contact.replace('mailto:','')}` }
+      ]
+    };
+
+    const player = { x: 348, y: 228, w: 28, h: 28, speed: 0.18, dir: 'down', frame: 0 };
+    const keys = new Set();
+    const visited = new Set();
+    let lastTime = 0;
+    let prompt = '';
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function addLog(who, text) {
+      const entry = document.createElement('div');
+      entry.className = 'entry';
+      entry.innerHTML = `<div class="who">${escapeHtml(who)}</div><div>${escapeHtml(text).replace(/\n/g,'<br>')}</div>`;
+      logEl.prepend(entry);
+      while (logEl.children.length > 5) logEl.removeChild(logEl.lastChild);
+    }
+
+    addLog('Sistema', 'Bem-vindo à Quest do Dev. Explora o mapa e interage com as 4 estações.');
+
+    function rectsOverlap(a,b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function canMove(nx, ny) {
+      const box = {x:nx, y:ny, w:player.w, h:player.h};
+      return !world.walls.some(w => rectsOverlap(box, w));
+    }
+
+    function getNearbyStation() {
+      const box = {x: player.x - 8, y: player.y - 8, w: player.w + 16, h: player.h + 16};
+      return world.stations.find(s => rectsOverlap(box, s));
+    }
+
+    function interact() {
+      const s = getNearbyStation();
+      if (!s) return;
+      if (!visited.has(s.id)) {
+        visited.add(s.id);
+        foundEl.textContent = String(visited.size);
+        if (visited.size === world.stations.length) {
+          missionEl.textContent = 'Completa!';
+          addLog('Missão', 'Completaste o portfólio! Todas as áreas foram descobertas.');
+        }
+      }
+      addLog(s.title, s.body);
+    }
+
+    function nudge(k) {
+      // Um toque rápido também move: garante pelo menos um passo visível.
+      const step = 8;
+      let dx = 0, dy = 0;
+      if (k === 'arrowup' || k === 'w') { dy = -step; player.dir = 'up'; }
+      if (k === 'arrowdown' || k === 's') { dy = step; player.dir = 'down'; }
+      if (k === 'arrowleft' || k === 'a') { dx = -step; player.dir = 'left'; }
+      if (k === 'arrowright' || k === 'd') { dx = step; player.dir = 'right'; }
+      if (canMove(player.x + dx, player.y)) player.x += dx;
+      if (canMove(player.x, player.y + dy)) player.y += dy;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','e','enter'].includes(k)) e.preventDefault();
+      if (k === 'e' || k === 'enter') { if (!e.repeat) interact(); return; }
+      if (!e.repeat) nudge(k);
+      keys.add(k);
+    });
+    window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+    // Se a janela perde o foco a meio de uma tecla, o keyup nunca chega e o
+    // boneco deslizava para sempre. Limpar ao sair resolve isso.
+    window.addEventListener('blur', () => keys.clear());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) keys.clear(); });
+
+    document.querySelectorAll('.mobile button').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const map = {up:'arrowup', down:'arrowdown', left:'arrowleft', right:'arrowright'};
+      if (dir === 'action') {
+        btn.addEventListener('click', interact);
+        return;
+      }
+      const key = map[dir];
+      const press = (ev) => { ev.preventDefault(); nudge(key); keys.add(key); };
+      const release = (ev) => { ev.preventDefault(); keys.delete(key); };
+      btn.addEventListener('pointerdown', press);
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointerleave', release);
+      btn.addEventListener('pointercancel', release);
+    });
+
+    function update(dt) {
+      let dx = 0, dy = 0;
+      if (keys.has('arrowup') || keys.has('w')) { dy -= 1; player.dir = 'up'; }
+      if (keys.has('arrowdown') || keys.has('s')) { dy += 1; player.dir = 'down'; }
+      if (keys.has('arrowleft') || keys.has('a')) { dx -= 1; player.dir = 'left'; }
+      if (keys.has('arrowright') || keys.has('d')) { dx += 1; player.dir = 'right'; }
+      if (dx || dy) {
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = player.x + (dx / len) * player.speed * dt;
+        const ny = player.y + (dy / len) * player.speed * dt;
+        if (canMove(nx, player.y)) player.x = nx;
+        if (canMove(player.x, ny)) player.y = ny;
+        player.frame += dt * 0.01;
+      }
+      const near = getNearbyStation();
+      prompt = near ? `Carrega E para abrir: ${near.label}` : '';
+    }
+
+    function drawTileFloor() {
+      for (let y=24; y<456; y+=24) {
+        for (let x=24; x<696; x+=24) {
+          const odd = ((x/24)+(y/24)) % 2 === 0;
+          ctx.fillStyle = odd ? '#111b33' : '#0f1830';
+          ctx.fillRect(x,y,24,24);
+        }
+      }
+      ctx.strokeStyle = 'rgba(120,166,255,0.05)';
+      for (let x=24; x<=696; x+=48) { ctx.beginPath(); ctx.moveTo(x,24); ctx.lineTo(x,456); ctx.stroke(); }
+      for (let y=24; y<=456; y+=48) { ctx.beginPath(); ctx.moveTo(24,y); ctx.lineTo(696,y); ctx.stroke(); }
+    }
+
+    function draw() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      drawTileFloor();
+
+      world.decor.forEach(d => {
+        ctx.fillStyle = d.c;
+        ctx.fillRect(d.x,d.y,d.w,d.h);
+        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        ctx.strokeRect(d.x+2,d.y+2,d.w-4,d.h-4);
+      });
+
+      ctx.fillStyle = '#24365f';
+      world.walls.forEach(w => ctx.fillRect(w.x,w.y,w.w,w.h));
+      ctx.strokeStyle = 'rgba(124,244,194,0.08)';
+      world.walls.forEach(w => ctx.strokeRect(w.x+.5,w.y+.5,w.w-1,w.h-1));
+
+      world.stations.forEach(s => {
+        const active = visited.has(s.id);
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = active ? 1 : 0.88;
+        ctx.fillRect(s.x, s.y, s.w, s.h);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#08111f';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(s.label, s.x + s.w/2, s.y + 28);
+        if (active) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(s.x-2, s.y-2, s.w+4, s.h+4);
+          ctx.lineWidth = 1;
+        }
+      });
+
+      const bob = Math.sin(player.frame * 6) * (keys.size ? 1.5 : 0.5);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath();
+      ctx.ellipse(player.x + 14, player.y + 26, 10, 4, 0, 0, Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle = '#7cf4c2';
+      ctx.fillRect(player.x+4, player.y+8+bob, 20, 18);
+      ctx.fillStyle = '#ffd8b4';
+      ctx.fillRect(player.x+7, player.y+bob, 14, 10);
+      ctx.fillStyle = '#1d2a49';
+      ctx.fillRect(player.x+9, player.y+3+bob, 3, 3);
+      ctx.fillRect(player.x+16, player.y+3+bob, 3, 3);
+      ctx.fillStyle = '#78a6ff';
+      ctx.fillRect(player.x+6, player.y+22+bob, 6, 6);
+      ctx.fillRect(player.x+16, player.y+22+bob, 6, 6);
+
+      ctx.fillStyle = '#fff';
+      ctx.font = '14px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('Tu', player.x + 6, player.y - 6 + bob);
+
+      if (prompt) {
+        ctx.fillStyle = 'rgba(8, 16, 32, 0.88)';
+        ctx.strokeStyle = 'rgba(124,244,194,0.45)';
+        const text = prompt;
+        ctx.font = '16px sans-serif';
+        const tw = ctx.measureText(text).width;
+        const bx = 360 - tw/2 - 16;
+        ctx.fillRect(bx, 408, tw+32, 34);
+        ctx.strokeRect(bx, 408, tw+32, 34);
+        ctx.fillStyle = '#eaf0ff';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, 360, 430);
+      }
+
+      ctx.fillStyle = 'rgba(234,240,255,0.75)';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(visited.size === world.stations.length ? 'Portfólio completo' : 'Explora as 4 estações', 684, 444);
+    }
+
+    function loop(ts) {
+      const dt = Math.min(32, ts - lastTime || 16);
+      lastTime = ts;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
